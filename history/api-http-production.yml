@@ -1,7 +1,7 @@
 url: https://api.neuroon.ai/actuator/health
 status: up
 code: 200
-responseTime: 733
-lastUpdated: 2026-12-05T01:12:10.312Z
+responseTime: 502
+lastUpdated: 2026-12-05T02:15:57.027Z
 startTime: 2026-05-07T13:41:20.645Z
 generator: Upptime <https://github.com/upptime/upptime>
