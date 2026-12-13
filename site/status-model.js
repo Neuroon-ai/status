@@ -57,7 +57,9 @@
   // "99.99%" → "99,99 %".
   function formatPercent(uptime) {
     const value = parseFloat(uptime);
-    return Number.isFinite(value) ? `${value.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %` : 'Sin datos';
+    if (!Number.isFinite(value)) return 'Sin datos';
+    if (value === 100) return '100 %';
+    return `${value.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
   }
 
   // green 0 min, amber 1-29, red 30+, and gray "none" before the start day (the start day counts).
@@ -121,9 +123,7 @@
     };
   }
   const publicIncidents = (incidents) => incidents.filter((i) => isPublic(i.slug)).map(incidentView);
-  const openIncidents = (incidents) => publicIncidents(incidents)
-    .filter((i) => !i.resolved)
-    .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+  const openIncidents = (incidents) => publicIncidents(incidents).filter((i) => !i.resolved).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   // Months from the current one back to the oldest public incident, newest first.
   function incidentsByMonth(incidents, now) {
     const views = publicIncidents(incidents);
@@ -131,9 +131,7 @@
     const oldest = views.reduce((min, v) => (v.monthKey < min ? v.monthKey : min), current);
     const months = [];
     for (let key = current; key >= oldest; key = previousMonth(key)) {
-      const items = views
-        .filter((v) => v.monthKey === key)
-        .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+      const items = views.filter((v) => v.monthKey === key).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
       months.push({ key, label: monthLabel(key), items });
     }
     return months;

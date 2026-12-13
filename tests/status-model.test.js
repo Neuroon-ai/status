@@ -60,7 +60,8 @@ test('buildServices: lists the four public services in Spanish with an Operativo
     ['Buscador y asistente', 'Widget en tu tienda', 'Panel de control', 'Documentación'],
   );
   assert.ok(services.every((s) => s.statusLabel === 'Operativo'));
-  assert.equal(services[0].availability, '100,00 %');
+  assert.equal(services[0].availability, '100 %');
+  assert.equal(model.formatPercent('99.98%'), '99,98 %');
 });
 
 test('buildServices: api-http-development is never listed', () => {

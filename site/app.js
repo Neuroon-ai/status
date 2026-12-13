@@ -11,84 +11,86 @@
     return node;
   }
 
+  const ICON = {
+    up: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+    degraded: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    down: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  };
+
   function renderCurrent(open) {
     $('current').hidden = open.length === 0;
     $('current-list').replaceChildren(...open.map((item) => {
-      const row = el('div', 'incident-row');
+      const row = el('div', 'incident');
       const text = el('div');
-      text.append(el('p', 'incident-title', item.title), el('p', 'incident-meta', `${item.serviceName} · desde las ${item.startedTime}`));
+      text.append(el('p', 'incident-title', item.title), el('p', 'muted', `${item.serviceName} · desde las ${item.startedTime}`));
       row.append(text, el('span', 'tag tag--live', 'En curso'));
       return row;
     }));
   }
 
-  function renderService(service) {
-    const pillKind = { up: 'up', degraded: 'degraded', down: 'down' }[service.status] || 'none';
+  function renderService(s) {
+    const kind = { up: 'up', degraded: 'degraded', down: 'down' }[s.status] || 'none';
     const names = el('div');
-    names.append(el('h3', 'service-name', service.name), el('p', 'service-desc', service.description));
+    names.append(el('p', 'service-name', s.name), el('p', 'service-desc', s.description));
+    const state = el('span', `state state--${kind}`);
+    state.append(el('i', 'dot'), s.statusLabel);
     const head = el('div', 'service-head');
-    head.append(names, el('span', `pill pill--${pillKind}`, service.statusLabel));
+    head.append(names, state);
     const days = el('ol', 'days');
     days.setAttribute('aria-label', 'Últimos 90 días');
-    days.append(...service.days.map((day) => {
+    days.append(...s.days.map((day) => {
       const bar = el('li', `day day--${day.color}`);
       bar.title = day.label;
       bar.append(el('span', 'sr-only', day.label));
       return bar;
     }));
+    const start = el('span');
+    start.append(el('span', 'axis-long', 'Hace 90 días'), el('span', 'axis-short', 'Hace 30 días'));
     const axis = el('div', 'days-axis');
-    axis.append(el('span', 'axis-long', '90 días atrás'), el('span', 'axis-short', '30 días atrás'), el('span', null, 'Hoy'));
-    const foot = el('div', 'service-foot');
-    foot.append(el('span', null, 'Disponibilidad'), el('strong', null, service.availability));
-    const card = el('article', 'service');
-    card.append(head, days, axis, foot);
-    return card;
+    axis.append(start, el('span', null, `${s.availability} disponible`), el('span', null, 'Hoy'));
+    const row = el('article', 'service');
+    row.append(head, days, axis);
+    return row;
   }
 
   function renderIncident(item) {
     const text = el('div');
-    text.append(el('p', 'incident-title', item.title), el('p', 'muted', item.serviceName));
-    const side = el('div', 'incident-side');
-    side.append(el('time', null, item.startedDate));
-    if (item.resolved) {
-      side.append(el('span', null, `duró ${item.durationLabel}`), el('span', 'tag tag--resolved', 'Resuelta'));
-    } else {
-      side.append(el('span', 'tag tag--live', 'En curso'));
-    }
-    const row = el('li', 'incident-row');
-    row.append(text, side);
+    const end = item.resolved ? `duró ${item.durationLabel}` : 'en curso';
+    text.append(el('p', 'incident-title', item.title), el('p', 'muted', `${item.serviceName} · ${item.startedDate} · ${end}`));
+    const row = el('div', 'incident');
+    row.append(text, item.resolved ? el('span', 'tag', 'Resuelta') : el('span', 'tag tag--live', 'En curso'));
     return row;
   }
 
   function renderMonth(month) {
-    const section = el('section', 'month');
-    section.append(el('h3', null, month.label));
-    if (month.items.length === 0) {
-      section.append(el('p', 'empty', 'Sin incidencias'));
-    } else {
-      const list = el('ul');
-      list.append(...month.items.map(renderIncident));
-      section.append(list);
-    }
+    const section = el('div', 'month');
+    const head = el('div', 'month-head');
+    head.append(el('span', null, month.label), el('span', 'muted', month.items.length ? '' : 'Sin incidencias'));
+    section.append(head, ...month.items.map(renderIncident));
     return section;
+  }
+
+  function setBanner(level, text) {
+    $('overall').className = `banner banner--${level}`;
+    $('ico').innerHTML = ICON[level] || '';
+    $('overall-text').textContent = text;
   }
 
   function render(data) {
     const now = new Date();
     const services = M.buildServices(data.services || [], now);
     const overall = M.overallStatus(services);
-    const banner = $('overall');
-    banner.className = `banner banner--${overall.level}`;
-    banner.textContent = overall.text;
+    setBanner(overall.level, overall.text);
     renderCurrent(M.openIncidents(data.incidents || []));
     $('services').replaceChildren(...services.map(renderService));
-    $('history').replaceChildren(...M.incidentsByMonth(data.incidents || [], now).map(renderMonth));
+    const months = M.incidentsByMonth(data.incidents || [], now);
+    $('history').replaceChildren(...months.slice(0, 6).map(renderMonth));
+    $('more').hidden = months.length <= 6;
+    $('more-list').replaceChildren(...months.slice(6).map(renderMonth));
   }
 
   function showError() {
-    const banner = $('overall');
-    banner.className = 'banner banner--loading error';
-    banner.textContent = 'No se pudo cargar el estado. Inténtalo de nuevo en unos minutos.';
+    setBanner('loading', 'No se pudo cargar el estado. Inténtalo de nuevo en unos minutos.');
   }
 
   fetch('data.json', { cache: 'no-store' })

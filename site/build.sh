@@ -24,20 +24,9 @@ jq -n -c \
   --argjson starts "$starts_json" \
   --argjson issues "$issues_json" \
   --slurpfile summary "$ROOT/history/summary.json" \
-  '{
-    generatedAt: $generatedAt,
-    services: [
-      $summary[0][]
-      | select(.slug as $s | any($slugs[]; . == $s))
-      | {slug, name, status, uptime, dailyMinutesDown, startTime: $starts[.slug]}
-    ],
-    incidents: [
-      $issues[]
-      | . as $issue
-      | ([$issue.labels[].name | select(. as $n | any($slugs[]; . == $n))] | first) as $slug
-      | select($slug != null)
-      | {number, slug: $slug, state: (.state | ascii_downcase), createdAt, closedAt}
-    ]
+  '{generatedAt: $generatedAt,
+    services: [$summary[0][] | select(.slug as $s | any($slugs[]; . == $s)) | {slug, name, status, uptime, dailyMinutesDown, startTime: $starts[.slug]}],
+    incidents: [$issues[] | . as $issue | ([$issue.labels[].name | select(. as $n | any($slugs[]; . == $n))] | first) as $slug | select($slug != null) | {number, slug: $slug, state: (.state | ascii_downcase), createdAt, closedAt}]
   }' > "$OUT/data.json"
 
 # Guard: the development API must never reach the public page.

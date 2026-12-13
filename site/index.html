@@ -16,39 +16,48 @@
   <header class="top">
     <div class="wrap top-bar">
       <a class="brand" href="https://neuroon.ai">
-        <img src="logo.png" alt="" width="28" height="28">
-        <span>Neuroon.ai | Estado</span>
+        <img src="logo.png" alt="" width="32" height="32">
+        <span class="name">Neuroon<span>.ai</span></span>
+        <span class="sub">Estado</span>
       </a>
       <nav class="top-nav" aria-label="Enlaces">
         <a href="https://docs.neuroon.ai">Documentación</a>
         <a href="https://docs.neuroon.ai/resources/support">Soporte</a>
-        <a class="btn" href="https://neuroon.ai">Ir a Neuroon</a>
+        <a href="https://neuroon.ai">Ir a Neuroon</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <p id="overall" class="banner banner--loading" role="status">Cargando el estado…</p>
+    <div id="overall" class="banner banner--loading" role="status">
+      <span id="ico" class="ico" aria-hidden="true"></span>
+      <h1 id="overall-text">Cargando el estado…</h1>
+    </div>
 
-    <section id="current" class="incident-now" aria-labelledby="current-title" hidden>
+    <section id="current" class="card incident-now" aria-labelledby="current-title" hidden>
       <h2 id="current-title">Incidencia en curso</h2>
       <div id="current-list"></div>
     </section>
 
     <section aria-labelledby="services-title">
-      <h2 id="services-title">Servicios</h2>
-      <div id="services" class="services"></div>
+      <div class="head">
+        <h2 id="services-title">Servicios</h2>
+        <span class="muted">Disponibilidad de los últimos <span class="axis-long">90</span><span class="axis-short">30</span> días</span>
+      </div>
+      <div id="services" class="card"></div>
       <ul class="legend" aria-label="Leyenda de colores">
-        <li><span class="swatch swatch--green"></span>Sin caídas</li>
-        <li><span class="swatch swatch--amber"></span>1–29 min caído</li>
-        <li><span class="swatch swatch--red"></span>30 min o más caído</li>
-        <li><span class="swatch swatch--none"></span>Sin datos</li>
+        <li><span class="swatch swatch--green"></span>Funciona</li><li><span class="swatch swatch--amber"></span>Fallo breve (menos de 30 min)</li>
+        <li><span class="swatch swatch--red"></span>Caído 30 min o más</li><li><span class="swatch swatch--none"></span>Sin datos</li>
       </ul>
     </section>
 
     <section aria-labelledby="history-title">
-      <h2 id="history-title">Incidencias</h2>
-      <div id="history"></div>
+      <div class="head"><h2 id="history-title">Incidencias recientes</h2></div>
+      <div id="history" class="card history"></div>
+      <details id="more" hidden>
+        <summary>Ver el historial completo</summary>
+        <div id="more-list" class="card history"></div>
+      </details>
     </section>
   </main>
 
