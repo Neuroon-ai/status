@@ -5,7 +5,7 @@ h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 a { color: var(--brand); }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
-.wrap { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 24px; }
+.wrap { width: 100%; max-width: 1008px; margin: 0 auto; padding-inline: 24px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--muted); font-size: 13px; }
 .top { border-bottom: 1px solid var(--sep); }
@@ -17,7 +17,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outlin
 .sub { padding-left: 10px; border-left: 1px solid var(--border); font-size: 14px; color: var(--muted); }
 .top-nav { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; }
 .top-nav a { color: var(--text-2); text-decoration: none; }
-main { flex: 1; display: flex; flex-direction: column; gap: 40px; padding-top: 48px; padding-bottom: 64px; }
+main { flex: 1; display: flex; flex-direction: column; gap: 40px; padding-top: 48px; padding-bottom: 48px; }
 .head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 h2 { font-size: 18px; font-weight: 600; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
@@ -66,12 +66,13 @@ h2 { font-size: 18px; font-weight: 600; }
 .tag { font-size: 12px; font-weight: 600; color: var(--text-2); background: #232F3E; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 .tag--live { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
 details { margin-top: 12px; }
-summary { width: max-content; cursor: pointer; font-size: 14px; color: var(--brand); list-style: none; }
+summary { width: max-content; cursor: pointer; font-size: 14px; color: var(--brand); text-decoration: underline; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 details .history { margin-top: 12px; }
 .foot { border-top: 1px solid var(--sep); color: var(--muted); font-size: 13px; }
-.foot p { max-width: 960px; margin: 0 auto; padding: 24px; }
+.foot p { max-width: 1008px; margin: 0 auto; padding: 24px; }
 @media (max-width: 640px) {
+  main { padding-top: 32px; }
   .days { grid-template-columns: repeat(30, minmax(0, 1fr)); }
   .day:nth-child(-n + 60) { display: none; }
   .axis-long { display: none; }
