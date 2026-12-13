@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estado de los servicios · Neuroon.ai</title>
+  <meta name="description" content="Estado en directo de los servicios de Neuroon AI y su historial de incidencias.">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-bar">
+      <a class="brand" href="https://neuroon.ai">
+        <img src="logo.png" alt="" width="28" height="28">
+        <span>Neuroon.ai | Estado</span>
+      </a>
+      <nav class="top-nav" aria-label="Enlaces">
+        <a href="https://docs.neuroon.ai">Documentación</a>
+        <a href="https://docs.neuroon.ai/resources/support">Soporte</a>
+        <a class="btn" href="https://neuroon.ai">Ir a Neuroon</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="overall" class="banner banner--loading" role="status">Cargando el estado…</p>
+
+    <section id="current" class="incident-now" aria-labelledby="current-title" hidden>
+      <h2 id="current-title">Incidencia en curso</h2>
+      <div id="current-list"></div>
+    </section>
+
+    <section aria-labelledby="services-title">
+      <h2 id="services-title">Servicios</h2>
+      <div id="services" class="services"></div>
+      <ul class="legend" aria-label="Leyenda de colores">
+        <li><span class="swatch swatch--green"></span>Sin caídas</li>
+        <li><span class="swatch swatch--amber"></span>1–29 min caído</li>
+        <li><span class="swatch swatch--red"></span>30 min o más caído</li>
+        <li><span class="swatch swatch--none"></span>Sin datos</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">Incidencias</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 Neuroon AI</p>
+  </footer>
+
+  <script src="status-model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
