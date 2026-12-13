@@ -1,6 +1,4 @@
 'use strict';
-
-'use strict';
 // Pure status-page logic, no DOM. Node: module.exports. Browser: window.StatusModel.
 (function (root, factory) {
   const api = factory();
@@ -54,12 +52,15 @@
     if (min === 0) return `${h} h`;
     return `${h} h ${min} min`;
   }
-  // "99.99%" → "99,99 %".
-  function formatPercent(uptime) {
-    const value = parseFloat(uptime);
-    if (!Number.isFinite(value)) return 'Sin datos';
-    if (value === 100) return '100 %';
-    return `${value.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
+  // Availability over the days of the period that have data, from the same minutes as the bars:
+  // 1 − minutes down / (days × 1440). "100 %" with no fall; two decimals otherwise.
+  function availability(minutesByDay, days, startTime) {
+    const first = startTime ? dayKey(new Date(startTime)) : '';
+    const counted = days.filter((day) => day >= first);
+    if (counted.length === 0) return 'Sin datos';
+    const down = counted.reduce((sum, day) => sum + (Number(minutesByDay[day]) || 0), 0);
+    if (down === 0) return '100 %';
+    return `${(100 * (1 - down / (counted.length * 1440))).toFixed(2).replace('.', ',')} %`;
   }
 
   // green 0 min, amber 1-29, red 30+, and gray "none" before the start day (the start day counts).
@@ -83,7 +84,7 @@
     return { level: 'up', text: 'Todos los servicios funcionan con normalidad' };
   }
 
-  // entries: [{ slug, status, uptime, startTime, dailyMinutesDown }] from data.json.
+  // entries: [{ slug, status, startTime, dailyMinutesDown }] from data.json.
   function buildServices(entries, now) {
     const days = lastDays(now, DAYS_SHOWN);
     return Object.keys(PUBLIC_SERVICES).flatMap((slug) => {
@@ -97,7 +98,8 @@
         description: meta.description,
         status: entry.status,
         statusLabel: STATUS_LABELS[entry.status] || 'Sin datos',
-        availability: formatPercent(entry.uptime),
+        availability90: availability(minutesByDay, days, entry.startTime),
+        availability30: availability(minutesByDay, days.slice(-30), entry.startTime),
         days: days.map((day) => {
           const minutesDown = Number(minutesByDay[day]) || 0;
           const color = dayColor(minutesDown, day, entry.startTime);
@@ -139,6 +141,6 @@
 
   return {
     PUBLIC_SERVICES, dayKey, lastDays, dayColor, dayLabel, overallStatus, buildServices,
-    openIncidents, incidentsByMonth, formatDuration, formatDate, formatTime, formatPercent, minutesBetween,
+    openIncidents, incidentsByMonth, formatDuration, formatDate, formatTime, availability, minutesBetween,
   };
 });

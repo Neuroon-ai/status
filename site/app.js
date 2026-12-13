@@ -47,7 +47,9 @@
     const start = el('span');
     start.append(el('span', 'axis-long', 'Hace 90 días'), el('span', 'axis-short', 'Hace 30 días'));
     const axis = el('div', 'days-axis');
-    axis.append(start, el('span', null, `${s.availability} disponible`), el('span', null, 'Hoy'));
+    const avail = el('span');
+    avail.append(el('span', 'axis-long', `${s.availability90} disponible`), el('span', 'axis-short', `${s.availability30} disponible`));
+    axis.append(start, avail, el('span', null, 'Hoy'));
     const row = el('article', 'service');
     row.append(head, days, axis);
     return row;

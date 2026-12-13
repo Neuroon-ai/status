@@ -60,8 +60,8 @@ test('buildServices: lists the four public services in Spanish with an Operativo
     ['Buscador y asistente', 'Widget en tu tienda', 'Panel de control', 'Documentación'],
   );
   assert.ok(services.every((s) => s.statusLabel === 'Operativo'));
-  assert.equal(services[0].availability, '100 %');
-  assert.equal(model.formatPercent('99.98%'), '99,98 %');
+  assert.equal(services[0].availability90, '100 %');
+  assert.equal(services[0].availability30, '100 %');
 });
 
 test('buildServices: api-http-development is never listed', () => {
@@ -178,4 +178,31 @@ test('sin-dev: incidents of api-http-development are never listed', () => {
   const months = model.incidentsByMonth(incidents, NOW);
   assert.equal(months.length, 1);
   assert.equal(months[0].items.length, 0);
+});
+
+test('availability: 30 min down inside the last 30 days reads 99,93 % at 30 days and 99,98 % at 90', () => {
+  const data = [entry('widget-cdn', 'up', { dailyMinutesDown: { '2026-12-13': 30 } })];
+  const [widget] = model.buildServices(data, NOW);
+  assert.equal(widget.availability30, '99,93 %');
+  assert.equal(widget.availability90, '99,98 %');
+});
+
+test('availability: a fall older than 30 days does not count at 30 days', () => {
+  const data = [entry('widget-cdn', 'up', { dailyMinutesDown: { '2026-11-01': 30 } })];
+  const [widget] = model.buildServices(data, NOW);
+  assert.equal(widget.availability30, '100 %');
+  assert.equal(widget.availability90, '99,98 %');
+});
+
+test('availability: no fall means 100 % at both periods', () => {
+  const [widget] = model.buildServices([entry('widget-cdn', 'up')], NOW);
+  assert.equal(widget.availability90, '100 %');
+  assert.equal(widget.availability30, '100 %');
+});
+
+test('availability: days before the start time are not counted', () => {
+  // 4 days with data in the last 30 (12-10 to 12-13); 720 min down → 1 − 720/5760 = 87,50 %.
+  const data = [entry('dashboard', 'up', { startTime: '2026-12-10T00:00:00Z', dailyMinutesDown: { '2026-12-12': 720 } })];
+  const [dashboard] = model.buildServices(data, NOW);
+  assert.equal(dashboard.availability30, '87,50 %');
 });
