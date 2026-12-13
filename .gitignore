@@ -4,3 +4,4 @@ build
 .upptime-cache
 .DS_Store
 *.log
+_site/
