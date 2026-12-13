@@ -3,9 +3,12 @@ on:
   schedule:
     - cron: "0 */8 * * *"
   push:
+    branches: [main]
     paths:
       - "history/summary.json"
       - ".upptimerc.yml"
+      - "site/**"
+      - ".github/workflows/static-site.yml"
   repository_dispatch:
     types:
       - static_site
